@@ -63,7 +63,7 @@ sudo apt install ros-noetic-octomap ros-noetic-octomap-rviz
 ```bash
 mkdir -p ~/onion_lo_plus_ws/src
 cd ~/onion_lo_plus_ws/src
-git clone git@github.com:huashu996/Onion-LO.git
+git clone git@github.com:*****/Onion-LO-Plus.git
 cd..
 catkin_make
 source devel/setup.bash
