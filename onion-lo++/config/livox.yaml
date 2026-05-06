@@ -23,6 +23,6 @@ Traj:
   init_pose_weight: 1000000000.0
   converge_thresh: 0.001
   max_iterations: 20
-  voxel_size: 0.5
-  raw_point_num: 24000
+  voxel_size: 1.0
+  raw_point_num: 72000
 

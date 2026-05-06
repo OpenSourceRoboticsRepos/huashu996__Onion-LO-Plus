@@ -1,13 +1,30 @@
-# **Onion-LO++: An Adaptive and Degradation-Resistant Continuous-Time LiDAR Odometry**
+# Onion-LO++: An Adaptive and Degradation-Resistant Continuous-Time LiDAR Odometry
 
-## 📌 What is Onion-LO++
-Onion-LO++ builds upon Onion-LO and aims to overcome extreme scenarios such as aggressive motion and geometric degeneracy using only LiDAR, pushing the limits of single-LiDAR odometry.
+> **Accepted by IEEE International Conference on Robotics and Automation (ICRA) 2026**
 
-### ✅ 1. System overview
+## 📌 Overview
+
+**Onion-LO++** builds upon **Onion-LO** and aims to push the limits of single-LiDAR odometry in challenging scenarios, including aggressive motion, sparse structures, and severe geometric degeneracy.
+
+Unlike tightly coupled multi-sensor systems, Onion-LO++ relies only on LiDAR measurements while maintaining robust and accurate pose estimation across diverse LiDAR types, motion patterns, and environmental conditions.
+
 <div align="center">
   <img src="doc/1.png" width="800">
 </div>
-Onion-LO++ enhances the point cloud segmentation and downsampling strategies of Onion-LO to mitigate degeneracy, and introduces a continuous-time trajectory model into the back-end optimization to enable stable operation under aggressive motion.
+
+Onion-LO++ improves the point cloud segmentation and adaptive downsampling strategies of Onion-LO to enhance robustness in degeneration-prone environments. In addition, it introduces a continuous-time trajectory model into the back-end optimization, enabling stable operation under aggressive motion and motion distortion.
+
+---
+
+## ✨ Key Features
+
+- **Single-LiDAR odometry** without relying on IMU, GNSS, or camera measurements.
+- **Adaptive segmentation and downsampling** for robust operation across different LiDAR types and scene scales.
+- **Degeneration-resistant optimization** for weakly constrained environments such as tunnels, corridors, vegetation, and large-scale outdoor scenes.
+- **Continuous-time trajectory estimation** to handle aggressive motion and LiDAR motion distortion.
+- **Generalizable performance** across multiple public datasets and real-world scenarios.
+
+---
 
 ### ✅ 2. Demo
 | Dataset | Demo | Dataset | Demo |
@@ -15,6 +32,10 @@ Onion-LO++ enhances the point cloud segmentation and downsampling strategies of 
 | Botanic Garden     | ![](doc/GRADEN.gif) | GEODE      | ![](doc/Tuunnel4.gif) |
 | HILTI 2021       | ![](doc/HILTI.gif) | MARS-LIVG     | ![](doc/town03.gif) |
 | FAST-LIVO2      | ![](doc/fastlivo2_culture.gif) | FAST-LIVO2      | ![](doc/fastlivo2_wall.gif) |
+---
+## 🎥 Video
+The complete experimental demo video is available on YouTube:
+👉 [Onion-LO++ Experimental Video](https://youtu.be/KeuztpNi5Vs)
 ---
 
 ### ✅ 4. Build

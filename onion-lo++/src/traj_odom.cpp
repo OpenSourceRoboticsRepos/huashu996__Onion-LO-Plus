@@ -107,25 +107,25 @@ void TrajLOdometry::Start(const Scan::Ptr curr_points) {
 	map_->max_points_per_voxel_ = max_num;
 	map_->reg_thresh_ = onion.Onion_Factor;
 	map_->planer_threshold_ = onion.Onion_Factor/5.0;
-  PointCloudSegment(curr_points, measure);
   cout<<"onion.Onion_Factor---"<<onion.Onion_Factor<<endl;
   cout<<"onion.Plane_rotio---"<<onion.Plane_rotio<<endl;
   cout<<"map.max_points_per_voxel_---"<<map_->max_points_per_voxel_<<endl;
-
 	window_interval_ = 1e06*config_.seg_interval;
 	if (curr_points->points.size()< 0.4*RAM_NUM){
 		window_interval_ = 2.0*window_interval_;
 		std::cout << "\033[31m[Degenerate Scene] !!!\033[0m" << std::endl;
 	}
+	PointCloudSegment(curr_points, measure);
 	scan_num++;
   while (!measure_cache.empty()) {
     measure = measure_cache.front();
     measure_cache.pop_front();
-    bool Degenerate = (measure->plane_ratio > 0.80 || onion.Plane_rotio> 0.90);
+    bool Degenerate = (measure->plane_ratio > 0.80 || onion.Plane_rotio> 0.80);
     auto NUM = measure->points.size();
     std::vector<Vector6d> points;
     RangeFilter(measure, points, scan_num);
     const auto& tp = measure->tp;
+    
     if (!map_->IsInit()) {
       T_wc_curr = Sophus::SE3d();
       map_->MapInit(points);
@@ -139,7 +139,6 @@ void TrajLOdometry::Start(const Scan::Ptr curr_points) {
       Sophus::SE3d T_w_pred = frame_poses_[tp.first].getPose() * T_prior;
       frame_poses_[tp.second] = PoseStateWithLin<double>(tp.second, T_w_pred);
       map_->PreProcess(points, tp, onion.Onion_Factor, Degenerate);
-     
       Optimize();
       T_wc_curr = frame_poses_[tp.second].getPose();
       Sophus::SE3d model_deviation = T_w_pred.inverse() * T_wc_curr;
@@ -389,28 +388,54 @@ void TrajLOdometry::RangeFilter(Measurement::Ptr measure,
   }
 }
 
-void TrajLOdometry::UndistortRawPoints(std::vector<PointXYZIT>& pc_in,
-                                       std::vector<PointXYZI>& pc_out,
-                                       const posePair& pp,
-                                        Sophus::SE3d curr_pose,
-                                       std::vector<PointXYZI>& deskew_points) {
-  Sophus::Vector6d tau =
-      Sophus::se3_logd(pp.first.inverse() * pp.second).cast<double>();
-  double interv = (pc_in.back().ts - pc_in.front().ts);
-  double begin_ts = pc_in.front().ts;
-  pc_out.reserve(pc_in.size());
-  int i = 0;
-  for (const auto& p : pc_in) {
-  	if (i%1==0){
-		  double alpha = (p.ts - begin_ts) / interv;
-		  Eigen::Vector3d point(p.x, p.y, p.z);
-		  Sophus::SE3d T_b_i = Sophus::se3_expd(alpha * tau);
-		  point = curr_pose*T_b_i * point;
-		  PointXYZI po{point(0), point(1), point(2), p.label};
-		  pc_out.emplace_back(po);
-		  deskew_points.push_back(po);
+void TrajLOdometry::UndistortRawPoints(
+    std::vector<PointXYZIT>& pc_in,
+    std::vector<PointXYZI>& pc_out,
+    const posePair& pp,
+    Sophus::SE3d curr_pose,
+    std::vector<PointXYZI>& deskew_points)
+{
+    cout<<"deskew_points???????????????????????"<<endl;
+    const double begin_ts = pc_in.front().ts;
+    const double end_ts   = pc_in.back().ts;
+    double interv = end_ts - begin_ts;
+    if (interv <= 1e-6) {
+        interv = 1e-6;
     }
-    i++;
-  }
+    pc_out.reserve(pc_in.size());
+    deskew_points.reserve(pc_in.size());
+    Sophus::Vector6d tau;
+    cout<<"0deskew_points???????????????????????"<<endl;
+    {
+        Sophus::SE3d T_rel = pp.first.inverse() * pp.second;
+        if (!T_rel.matrix().allFinite()) {
+            return;
+        }
+        Eigen::Matrix3d R = T_rel.so3().matrix();
+        Eigen::JacobiSVD<Eigen::Matrix3d> svd(
+            R, Eigen::ComputeFullU | Eigen::ComputeFullV);
+        R = svd.matrixU() * svd.matrixV().transpose();
+
+        T_rel = Sophus::SE3d(R, T_rel.translation());
+        tau = Sophus::se3_logd(T_rel);
+    }
+    cout<<"1deskew_points???????????????????????"<<endl;
+    for (const auto& p : pc_in) {
+        if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z))
+            continue;
+        double alpha = (p.ts - begin_ts) / interv;
+        alpha = std::clamp(alpha, 0.0, 1.0);
+        Sophus::SE3d T_b_i = Sophus::se3_expd(alpha * tau);
+        Eigen::Vector3d point(p.x, p.y, p.z);
+        point = curr_pose * T_b_i * point;
+        PointXYZI po;
+        po.x = point.x();
+        po.y = point.y();
+        po.z = point.z();
+        po.intensity = p.label;
+        pc_out.emplace_back(po);
+        deskew_points.emplace_back(po);
+    }
+    cout<<"2deskew_points???????????????????????"<<endl;
 }
 }  // namespace traj
