@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- Headless copy of onion-lo++/launch/livox.launch: same node and config, no rviz, no bag player. -->
+<launch>
+  <arg name="config" default="$(find onion_lo_plus)/config/livox.yaml"/>
+  <arg name="prefix" default=""/>
+  <node pkg="onion_lo_plus" type="onion_lo_plus_node" name="onion_lo_plus_node" output="screen" required="true" launch-prefix="$(arg prefix)">
+    <rosparam command="load" file="$(arg config)" />
+  </node>
+</launch>
