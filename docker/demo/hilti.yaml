@@ -1,0 +1,29 @@
+# Copy of onion-lo++/config/livox.yaml for a generic PointCloud2 LiDAR (Hilti 2022 Hesai PandarXT-32,
+# relayed to /points_time with the 'timestamp' field renamed to 'time'). Only Onion/lidar_topic, lidar_type and
+# raw_point_num (32 x 2000 points per scan) changed.
+Map:
+  pcd_save_en: false
+  Save_path: true
+  ROOT_DIR: ""
+  save_frame_num_beg: 0
+  save_frame_num_end: 2000
+  child_frame: "base_link"
+  odom_frame: "odom"
+  save_map: 0.5
+  save_map_resolution: 0.05
+Onion:
+  lidar_topic: "/points_time"
+  lidar_type: "HESAI"
+  exp_key_num: 3000
+  Resolution_h: 1.0
+  Resolution_v: 1.0
+Traj:
+  init_interval: 200  #ms
+  seg_interval: 20   #ms
+  seg_num: 3
+  kinematic_constrain: 2.0
+  init_pose_weight: 1000000000.0
+  converge_thresh: 0.001
+  max_iterations: 20
+  voxel_size: 1.0
+  raw_point_num: 64000

@@ -1,0 +1,10 @@
+--- a/onion-lo++/src/traj_odom.cpp	2026-12-12 10:05:31.046324727 +0100
++++ b/onion-lo++/src/traj_odom.cpp	2026-12-12 10:05:31.056324757 +0100
+@@ -395,6 +395,7 @@
+     Sophus::SE3d curr_pose,
+     std::vector<PointXYZI>& deskew_points)
+ {
++    if (pc_in.empty()) return;  // OSRR replication patch: empty time segment -> front()/back() on empty vector
+     cout<<"deskew_points???????????????????????"<<endl;
+     const double begin_ts = pc_in.front().ts;
+     const double end_ts   = pc_in.back().ts;
